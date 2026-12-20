@@ -19,5 +19,6 @@ export const contact = {
   hours: { fr: 'Disponible 24h/24 · 7j/7', ar: 'متوفرون 24/24 ساعة · 7/7 أيام' },
 }
 
+
 export const waLink = (text = '') =>
   `https://wa.me/${contact.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}`

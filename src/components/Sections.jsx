@@ -2,7 +2,8 @@ import { forwardRef, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import Logo3D from './Logo3D.jsx'
 import * as I from './Icons.jsx'
-import { machines, categories, formatPrice } from '../data.js'
+import { categories, formatPrice } from '../data.js'
+import { useMachines } from '../catalogue.js'
 import { brand, contact, waLink } from '../config.js'
 import { useLang } from '../i18n.jsx'
 
@@ -10,27 +11,34 @@ const ease = [0.22, 1, 0.36, 1]
 const tel = `tel:${contact.phone.replace(/\s/g, '')}`
 const ext = { target: '_blank', rel: 'noreferrer' }
 
-/** Apparition au défilement en CSS (fiable sur tous les téléphones). */
+/** Apparition au défilement : le contenu reste visible par défaut ; seuls les blocs
+ *  situés plus bas que l'écran au chargement sont animés quand on y arrive. */
 function R({ as: Tag = 'div', d = 0, className = '', style, children, ...p }) {
   const ref = useRef(null)
-  const [on, setOn] = useState(false)
+  const [mode, setMode] = useState('')
   useEffect(() => {
     const el = ref.current
-    if (!el || !('IntersectionObserver' in window)) return setOn(true)
+    if (!el || !('IntersectionObserver' in window)) return
+    if (el.getBoundingClientRect().top < window.innerHeight) return
+    setMode('wait')
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
-          setOn(true)
+          setMode('in')
           io.disconnect()
         }
       },
       { rootMargin: '0px 0px -30px 0px' }
     )
     io.observe(el)
-    return () => io.disconnect()
+    const safety = setTimeout(() => setMode('in'), 6000)
+    return () => {
+      io.disconnect()
+      clearTimeout(safety)
+    }
   }, [])
   return (
-    <Tag ref={ref} className={`reveal${on ? ' in' : ''} ${className}`} style={{ transitionDelay: `${d}s`, ...style }} {...p}>
+    <Tag ref={ref} className={`reveal ${mode} ${className}`} style={{ transitionDelay: mode === 'in' ? `${d}s` : undefined, ...style }} {...p}>
       {children}
     </Tag>
   )
@@ -128,7 +136,7 @@ const MachineCard = forwardRef(function MachineCard({ m, onOpen, index }, ref) {
   return (
     <motion.article
       ref={ref}
-      className="card"
+      className={m.status === 'vendu' ? 'card sold' : 'card'}
       layout
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
@@ -139,8 +147,14 @@ const MachineCard = forwardRef(function MachineCard({ m, onOpen, index }, ref) {
       onPointerLeave={leave}
     >
       <button className="card-media" onClick={() => onOpen(m)} aria-label={`${t.see} ${m.name[lang]}`}>
-        <img src={m.image} alt={m.name[lang]} loading="lazy" />
+        {m.image ? <img src={m.image} alt={m.name[lang]} loading="lazy" referrerPolicy="no-referrer" /> : <span className="no-photo"><I.Spool /></span>}
         <span className="tag">{cat?.[lang]}</span>
+        {t.status[m.status] && <span className={`badge ${m.status}`}>{t.status[m.status]}</span>}
+        {m.images.length > 1 && (
+          <span className="photo-count">
+            <I.Camera /> {m.images.length}
+          </span>
+        )}
       </button>
       <div className="card-body">
         <h3>{m.name[lang]}</h3>
@@ -155,6 +169,54 @@ const MachineCard = forwardRef(function MachineCard({ m, onOpen, index }, ref) {
     </motion.article>
   )
 })
+
+/* ---------------- Galerie de photos (fiche machine) ---------------- */
+function Gallery({ images, alt }) {
+  const { t } = useLang()
+  const track = useRef(null)
+  const [i, setI] = useState(0)
+  const go = (n) => {
+    const el = track.current
+    if (!el) return
+    const k = Math.max(0, Math.min(images.length - 1, n))
+    el.scrollTo({ left: k * el.clientWidth, behavior: 'smooth' })
+  }
+  const onScroll = (e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))
+  const onKey = (e) => {
+    if (e.key === 'ArrowRight') go(i + 1)
+    if (e.key === 'ArrowLeft') go(i - 1)
+  }
+  if (!images.length) return <span className="no-photo"><I.Spool /></span>
+  return (
+    <div className="gallery" dir="ltr" onKeyDown={onKey}>
+      <div className="g-track" ref={track} onScroll={onScroll} tabIndex={0} aria-label={alt}>
+        {images.map((src, n) => (
+          <div className="g-slide" key={src + n}>
+            <img src={src} alt={`${alt} ${n + 1}/${images.length}`} referrerPolicy="no-referrer" loading={n ? 'lazy' : 'eager'} />
+          </div>
+        ))}
+      </div>
+      {images.length > 1 && (
+        <>
+          <button className="g-nav prev" onClick={() => go(i - 1)} disabled={i === 0} aria-label={t.prev}>
+            <I.Arrow />
+          </button>
+          <button className="g-nav next" onClick={() => go(i + 1)} disabled={i === images.length - 1} aria-label={t.next}>
+            <I.Arrow />
+          </button>
+          <span className="g-count">{i + 1} / {images.length}</span>
+          <div className="g-thumbs">
+            {images.map((src, n) => (
+              <button key={src + n} className={n === i ? 'on' : ''} onClick={() => go(n)} aria-label={`${n + 1}`}>
+                <img src={src} alt="" referrerPolicy="no-referrer" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
 
 /* ---------------- Fenêtre détail ---------------- */
 function MachineModal({ m, onClose }) {
@@ -186,21 +248,22 @@ function MachineModal({ m, onClose }) {
           <I.Close />
         </button>
         <div className="modal-media">
-          <motion.img src={m.image} alt={m.name[lang]} initial={{ scale: 1.08 }} animate={{ scale: 1 }} transition={{ duration: 0.8, ease }} />
+          <Gallery images={m.images} alt={m.name[lang]} />
+          {t.status[m.status] && <span className={`badge ${m.status}`}>{t.status[m.status]}</span>}
         </div>
         <div className="modal-body">
           <span className="tag inline">{categories.find((c) => c.id === m.category)?.[lang]}</span>
           <h3>{m.name[lang]}</h3>
           <p className="muted">{m.tagline[lang]}</p>
           <p className="big-price">{price}</p>
-          <dl className="specs">
+          {Object.keys(m.specs[lang]).length > 0 && <dl className="specs">
             {Object.entries(m.specs[lang]).map(([k, v]) => (
               <div key={k}>
                 <dt>{k}</dt>
                 <dd>{v}</dd>
               </div>
             ))}
-          </dl>
+          </dl>}
           <div className="modal-actions">
             <a className="btn wa" href={waLink(t.orderMsg(m.name[lang], price))} {...ext}>
               <I.WhatsApp /> {t.order}
@@ -209,6 +272,7 @@ function MachineModal({ m, onClose }) {
               <I.Phone /> <span dir="ltr">{contact.phone}</span>
             </a>
           </div>
+          {m.credit && <p className="credit">{m.credit}</p>}
         </div>
       </motion.div>
     </motion.div>
@@ -220,6 +284,9 @@ export function Catalog() {
   const { lang, t } = useLang()
   const [cat, setCat] = useState('all')
   const [open, setOpen] = useState(null)
+  const { machines, loading, source } = useMachines()
+  const used = new Set(machines.map((m) => m.category))
+  const cats = categories.filter((c) => c.id === 'all' || used.has(c.id))
   const list = cat === 'all' ? machines : machines.filter((m) => m.category === cat)
   return (
     <section className="catalog" id="catalogue">
@@ -257,7 +324,7 @@ export function Catalog() {
       <div className="catalog-head" id="grille">
         <R as="h2">{t.catalogue}</R>
         <div className="filters" role="tablist">
-          {categories.map((c) => (
+          {cats.map((c) => (
             <button
               key={c.id}
               role="tab"
@@ -272,14 +339,22 @@ export function Catalog() {
         </div>
       </div>
 
-      <motion.div className="grid" layout>
-        <AnimatePresence mode="popLayout">
-          {list.map((m, i) => (
-            <MachineCard key={m.id} m={m} index={i} onOpen={setOpen} />
+      {loading ? (
+        <div className="grid" aria-busy="true">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="card skeleton" />
           ))}
-        </AnimatePresence>
-      </motion.div>
-      <p className="note">{t.note}</p>
+        </div>
+      ) : (
+        <motion.div className="grid" layout>
+          <AnimatePresence mode="popLayout" initial={false}>
+            {list.map((m, i) => (
+              <MachineCard key={m.id} m={m} index={i} onOpen={setOpen} />
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      )}
+      <p className="note">{source === 'exemple' ? t.noteSample : t.note}</p>
 
       <AnimatePresence>{open && <MachineModal m={open} onClose={() => setOpen(null)} />}</AnimatePresence>
     </section>
@@ -329,6 +404,7 @@ function useChannels() {
 export function Contact() {
   const { lang, t } = useLang()
   const rows = useChannels().filter((c) => !['phone', 'wa'].includes(c.id))
+  const { machines } = useMachines()
   const send = (e) => {
     e.preventDefault()
     const f = new FormData(e.target)
@@ -386,7 +462,7 @@ export function Contact() {
           <label htmlFor="c-model">{t.fModel}</label>
           <select id="c-model" name="model" defaultValue="">
             <option value="">{t.fModelPh}</option>
-            {machines.map((m) => (
+            {machines.filter((m) => m.status !== 'vendu').map((m) => (
               <option key={m.id}>{m.name[lang]}</option>
             ))}
           </select>

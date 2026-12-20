@@ -101,3 +101,10 @@ export const Graduate = () => (
     <path d="M6 11v5c3 2.5 9 2.5 12 0v-5" {...S} />
   </svg>
 )
+
+export const Camera = () => (
+  <svg viewBox="0 0 24 24">
+    <path d="M4 8h3l2-3h6l2 3h3v11H4z" {...S} />
+    <circle cx="12" cy="13" r="3.5" {...S} />
+  </svg>
+)
