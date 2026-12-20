@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Surjeteuse 5 fils O-5">
+<defs>
+  <linearGradient id="body-surjeteuse-o5" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#616467"/><stop offset="1" stop-color="#24272b"/>
+  </linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#9aa1ab"/><stop offset=".5" stop-color="#eef1f5"/><stop offset="1" stop-color="#8d949e"/>
+  </linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#dcbc94"/><stop offset="1" stop-color="#b8916a"/>
+  </linearGradient>
+  <radialGradient id="shadow"><stop offset="0" stop-color="#0f172a" stop-opacity=".28"/><stop offset="1" stop-color="#0f172a" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="400" cy="506" rx="340" ry="22" fill="url(#shadow)"/>
+
+  <rect x="300" y="88" width="6" height="190" fill="url(#steel)"/>
+  <rect x="190" y="86" width="230" height="6" rx="3" fill="url(#steel)"/>
+  <rect x="212" y="225" width="6" height="40" fill="url(#steel)"/>
+  <rect x="191" y="233" width="48" height="8" rx="3" fill="#efe9dc"/>
+  <rect x="196" y="241" width="38" height="34" fill="#f2c14e"/>
+  <rect x="196" y="241" width="12" height="34" fill="#fff" opacity=".18"/>
+  <rect x="191" y="273" width="48" height="8" rx="3" fill="#efe9dc"/><rect x="272" y="225" width="6" height="40" fill="url(#steel)"/>
+  <rect x="251" y="233" width="48" height="8" rx="3" fill="#efe9dc"/>
+  <rect x="256" y="241" width="38" height="34" fill="#1d4ed8"/>
+  <rect x="256" y="241" width="12" height="34" fill="#fff" opacity=".18"/>
+  <rect x="251" y="273" width="48" height="8" rx="3" fill="#efe9dc"/><rect x="332" y="225" width="6" height="40" fill="url(#steel)"/>
+  <rect x="311" y="233" width="48" height="8" rx="3" fill="#efe9dc"/>
+  <rect x="316" y="241" width="38" height="34" fill="#f2c14e"/>
+  <rect x="316" y="241" width="12" height="34" fill="#fff" opacity=".18"/>
+  <rect x="311" y="273" width="48" height="8" rx="3" fill="#efe9dc"/><rect x="392" y="225" width="6" height="40" fill="url(#steel)"/>
+  <rect x="371" y="233" width="48" height="8" rx="3" fill="#efe9dc"/>
+  <rect x="376" y="241" width="38" height="34" fill="#e2e8f0"/>
+  <rect x="376" y="241" width="12" height="34" fill="#fff" opacity=".18"/>
+  <rect x="371" y="273" width="48" height="8" rx="3" fill="#efe9dc"/>
+  <path d="M215 230 L215 92 L250 300" fill="none" stroke="#f2c14e" stroke-width="2" opacity=".9"/><path d="M275 230 L275 92 L275 300" fill="none" stroke="#1d4ed8" stroke-width="2" opacity=".9"/><path d="M335 230 L335 92 L300 300" fill="none" stroke="#f2c14e" stroke-width="2" opacity=".9"/><path d="M395 230 L395 92 L325 300" fill="none" stroke="#e2e8f0" stroke-width="2" opacity=".9"/>
+  <rect x="560" y="250" width="40" height="150" rx="16" fill="#1c1c1c"/>
+  <rect x="200" y="280" width="380" height="180" rx="36" fill="url(#body-surjeteuse-o5)"/>
+  <rect x="212" y="290" width="10" height="160" rx="5" fill="#fff" opacity=".16"/>
+  <path d="M230 330 L390 330 L380 440 L240 440Z" fill="#f2c14e" opacity=".95"/>
+  <circle cx="430" cy="320" r="11" fill="#f2c14e" stroke="#0f172a" stroke-opacity=".2"/><circle cx="464" cy="320" r="11" fill="#1d4ed8" stroke="#0f172a" stroke-opacity=".2"/><circle cx="498" cy="320" r="11" fill="#f2c14e" stroke="#0f172a" stroke-opacity=".2"/><circle cx="532" cy="320" r="11" fill="#e2e8f0" stroke="#0f172a" stroke-opacity=".2"/>
+  <rect x="430" y="360" width="110" height="24" rx="6" fill="#f2f2ee"/>
+  <rect x="150" y="440" width="500" height="56" rx="16" fill="url(#body-surjeteuse-o5)"/>
+  <rect x="150" y="482" width="500" height="14" rx="7" fill="#000" opacity=".12"/>
+  <path d="M170 434 L360 434 L352 440 L162 440Z" fill="#e9dfcf"/>
+</svg>
